@@ -271,8 +271,8 @@ void arm_wt_q31_fwt(
      const q31_t *ip0, *ip1, *ip2, *ip3;
      const q31_t *cp, *bp;
 
-     q63_t al0, al1, al2, al3;
-     q63_t ah0, ah1, ah2, ah3;
+     q31_t al0, al1, al2, al3;
+     q31_t ah0, ah1, ah2, ah3;
 
      q31_t x0, x1, x2, x3;
      q31_t c0, b0;
@@ -313,33 +313,15 @@ void arm_wt_q31_fwt(
                x2 = *ip2++;
                x3 = *ip3++;
 
-               al0 += x0 * c0;
-               al1 += x1 * c0;
-               al2 += x2 * c0;
-               al3 += x3 * c0;
+               al0 = __SMMLA(x0, c0, al0);
+               al1 = __SMMLA(x1, c0, al1);
+               al2 = __SMMLA(x2, c0, al2);
+               al3 = __SMMLA(x3, c0, al3);
 
-               ah0 += x0 * b0;
-               ah1 += x1 * b0;
-               ah2 += x2 * b0;
-               ah3 += x3 * b0;
-
-               c0 = *cp++;
-               b0 = *bp++;
-
-               x0 = *ip0++;
-               x1 = *ip1++;
-               x2 = *ip2++;
-               x3 = *ip3++;
-
-               al0 += x0 * c0;
-               al1 += x1 * c0;
-               al2 += x2 * c0;
-               al3 += x3 * c0;
-
-               ah0 += x0 * b0;
-               ah1 += x1 * b0;
-               ah2 += x2 * b0;
-               ah3 += x3 * b0;
+               ah0 = __SMMLA(x0, b0, ah0);
+               ah1 = __SMMLA(x1, b0, ah1);
+               ah2 = __SMMLA(x2, b0, ah2);
+               ah3 = __SMMLA(x3, b0, ah3);
 
                c0 = *cp++;
                b0 = *bp++;
@@ -349,15 +331,15 @@ void arm_wt_q31_fwt(
                x2 = *ip2++;
                x3 = *ip3++;
 
-               al0 += x0 * c0;
-               al1 += x1 * c0;
-               al2 += x2 * c0;
-               al3 += x3 * c0;
+               al0 = __SMMLA(x0, c0, al0);
+               al1 = __SMMLA(x1, c0, al1);
+               al2 = __SMMLA(x2, c0, al2);
+               al3 = __SMMLA(x3, c0, al3);
 
-               ah0 += x0 * b0;
-               ah1 += x1 * b0;
-               ah2 += x2 * b0;
-               ah3 += x3 * b0;
+               ah0 = __SMMLA(x0, b0, ah0);
+               ah1 = __SMMLA(x1, b0, ah1);
+               ah2 = __SMMLA(x2, b0, ah2);
+               ah3 = __SMMLA(x3, b0, ah3);
 
                c0 = *cp++;
                b0 = *bp++;
@@ -367,15 +349,33 @@ void arm_wt_q31_fwt(
                x2 = *ip2++;
                x3 = *ip3++;
 
-               al0 += x0 * c0;
-               al1 += x1 * c0;
-               al2 += x2 * c0;
-               al3 += x3 * c0;
+               al0 = __SMMLA(x0, c0, al0);
+               al1 = __SMMLA(x1, c0, al1);
+               al2 = __SMMLA(x2, c0, al2);
+               al3 = __SMMLA(x3, c0, al3);
 
-               ah0 += x0 * b0;
-               ah1 += x1 * b0;
-               ah2 += x2 * b0;
-               ah3 += x3 * b0;
+               ah0 = __SMMLA(x0, b0, ah0);
+               ah1 = __SMMLA(x1, b0, ah1);
+               ah2 = __SMMLA(x2, b0, ah2);
+               ah3 = __SMMLA(x3, b0, ah3);
+
+               c0 = *cp++;
+               b0 = *bp++;
+
+               x0 = *ip0++;
+               x1 = *ip1++;
+               x2 = *ip2++;
+               x3 = *ip3++;
+
+               al0 = __SMMLA(x0, c0, al0);
+               al1 = __SMMLA(x1, c0, al1);
+               al2 = __SMMLA(x2, c0, al2);
+               al3 = __SMMLA(x3, c0, al3);
+
+               ah0 = __SMMLA(x0, b0, ah0);
+               ah1 = __SMMLA(x1, b0, ah1);
+               ah2 = __SMMLA(x2, b0, ah2);
+               ah3 = __SMMLA(x3, b0, ah3);
 
                cnt_b -= 1;
           }
@@ -392,28 +392,28 @@ void arm_wt_q31_fwt(
                x2 = *ip2++;
                x3 = *ip3++;
 
-               al0 += x0 * c0;
-               al1 += x1 * c0;
-               al2 += x2 * c0;
-               al3 += x3 * c0;
+               al0 = __SMMLA(x0, c0, al0);
+               al1 = __SMMLA(x1, c0, al1);
+               al2 = __SMMLA(x2, c0, al2);
+               al3 = __SMMLA(x3, c0, al3);
 
-               ah0 += x0 * b0;
-               ah1 += x1 * b0;
-               ah2 += x2 * b0;
-               ah3 += x3 * b0;
+               ah0 = __SMMLA(x0, b0, ah0);
+               ah1 = __SMMLA(x1, b0, ah1);
+               ah2 = __SMMLA(x2, b0, ah2);
+               ah3 = __SMMLA(x3, b0, ah3);
 
                cnt_b -= 1;
           }
 
-          *out_lp++ = (q31_t)(al0 >> 31);
-          *out_lp++ = (q31_t)(al1 >> 31);
-          *out_lp++ = (q31_t)(al2 >> 31);
-          *out_lp++ = (q31_t)(al3 >> 31);
+          *out_lp++ = (q31_t)(al0 << 1);
+          *out_lp++ = (q31_t)(al1 << 1);
+          *out_lp++ = (q31_t)(al2 << 1);
+          *out_lp++ = (q31_t)(al3 << 1);
 
-          *out_hp++ = (q31_t)(ah0 >> 31);
-          *out_hp++ = (q31_t)(ah1 >> 31);
-          *out_hp++ = (q31_t)(ah2 >> 31);
-          *out_hp++ = (q31_t)(ah3 >> 31);
+          *out_hp++ = (q31_t)(ah0 << 1);
+          *out_hp++ = (q31_t)(ah1 << 1);
+          *out_hp++ = (q31_t)(ah2 << 1);
+          *out_hp++ = (q31_t)(ah3 << 1);
 
           in += 8;
 
@@ -441,15 +441,15 @@ void arm_wt_q31_fwt(
                x2 = *ip0++;
                x3 = *ip0++;
 
-               al0 += *cp++ * x0;
-               al0 += *cp++ * x1;
-               al0 += *cp++ * x2;
-               al0 += *cp++ * x3;
+               al0 = __SMMLA(x0, *cp++, al0);
+               al0 = __SMMLA(x1, *cp++, al0);
+               al0 = __SMMLA(x2, *cp++, al0);
+               al0 = __SMMLA(x3, *cp++, al0);
 
-               ah0 += *bp++ * x0;
-               ah0 += *bp++ * x1;
-               ah0 += *bp++ * x2;
-               ah0 += *bp++ * x3;
+               ah0 = __SMMLA(x0, *bp++, ah0);
+               ah0 = __SMMLA(x1, *bp++, ah0);
+               ah0 = __SMMLA(x2, *bp++, ah0);
+               ah0 = __SMMLA(x3, *bp++, ah0);
 
                cnt_b -= 1;
           }
@@ -460,14 +460,14 @@ void arm_wt_q31_fwt(
           {
                x0 = *ip0++;
 
-               al0 += *cp++ * x0;
-               ah0 += *bp++ * x0;
+               al0 = __SMMLA(x0, *cp++, al0);
+               ah0 = __SMMLA(x0, *bp++, ah0);
 
                cnt_b -= 1;
           }
 
-          *out_lp++ = (q31_t)(al0 >> 31);
-          *out_hp++ = (q31_t)(ah0 >> 31);
+          *out_lp++ = (q31_t)(al0 < 1);
+          *out_hp++ = (q31_t)(ah0 < 1);
 
           in += 2;
 
@@ -486,8 +486,8 @@ void arm_wt_q31_cwt(
 {
      const q31_t *ip, *cp, *bp;
 
-     q63_t al0, al1, al2, al3;
-     q63_t ah0, ah1, ah2, ah3;
+     q31_t al0, al1, al2, al3;
+     q31_t ah0, ah1, ah2, ah3;
 
      q31_t x0, x1, x2, x3;
      q31_t c0, b0;
@@ -524,57 +524,57 @@ void arm_wt_q31_cwt(
                b0 = *bp++;
                x3 = *ip++;
 
-               al0 += x0 * c0;
-               al1 += x1 * c0;
-               al2 += x2 * c0;
-               al3 += x3 * c0;
+               al0 = __SMMLA(x0, c0, al0);
+               al1 = __SMMLA(x1, c0, al1);
+               al2 = __SMMLA(x2, c0, al2);
+               al3 = __SMMLA(x3, c0, al3);
 
-               ah0 += x0 * b0;
-               ah1 += x1 * b0;
-               ah2 += x2 * b0;
-               ah3 += x3 * b0;
+               ah0 = __SMMLA(x0, b0, ah0);
+               ah1 = __SMMLA(x1, b0, ah1);
+               ah2 = __SMMLA(x2, b0, ah2);
+               ah3 = __SMMLA(x3, b0, ah3);
 
                c0 = *cp++;
                b0 = *bp++;
                x0 = *ip++;
 
-               al0 += x1 * c0;
-               al1 += x2 * c0;
-               al2 += x3 * c0;
-               al3 += x0 * c0;
+               al0 = __SMMLA(x1, c0, al0);
+               al1 = __SMMLA(x2, c0, al1);
+               al2 = __SMMLA(x3, c0, al2);
+               al3 = __SMMLA(x0, c0, al3);
 
-               ah0 += x1 * b0;
-               ah1 += x2 * b0;
-               ah2 += x3 * b0;
-               ah3 += x0 * b0;
+               ah0 = __SMMLA(x1, b0, ah0);
+               ah1 = __SMMLA(x2, b0, ah1);
+               ah2 = __SMMLA(x3, b0, ah2);
+               ah3 = __SMMLA(x0, b0, ah3);
 
                c0 = *cp++;
                b0 = *bp++;
                x1 = *ip++;
 
-               al0 += x2 * c0;
-               al1 += x3 * c0;
-               al2 += x0 * c0;
-               al3 += x1 * c0;
+               al0 = __SMMLA(x2, c0, al0);
+               al1 = __SMMLA(x3, c0, al1);
+               al2 = __SMMLA(x0, c0, al2);
+               al3 = __SMMLA(x1, c0, al3);
 
-               ah0 += x2 * b0;
-               ah1 += x3 * b0;
-               ah2 += x0 * b0;
-               ah3 += x1 * b0;
+               ah0 = __SMMLA(x2, b0, ah0);
+               ah1 = __SMMLA(x3, b0, ah1);
+               ah2 = __SMMLA(x0, b0, ah2);
+               ah3 = __SMMLA(x1, b0, ah3);
 
                c0 = *cp++;
                b0 = *bp++;
                x2 = *ip++;
 
-               al0 += x3 * c0;
-               al1 += x0 * c0;
-               al2 += x1 * c0;
-               al3 += x2 * c0;
+               al0 = __SMMLA(x3, c0, al0);
+               al1 = __SMMLA(x0, c0, al1);
+               al2 = __SMMLA(x1, c0, al2);
+               al3 = __SMMLA(x2, c0, al3);
 
-               ah0 += x3 * b0;
-               ah1 += x0 * b0;
-               ah2 += x1 * b0;
-               ah3 += x2 * b0;
+               ah0 = __SMMLA(x3, b0, ah0);
+               ah1 = __SMMLA(x0, b0, ah1);
+               ah2 = __SMMLA(x1, b0, ah2);
+               ah3 = __SMMLA(x2, b0, ah3);
 
                cnt_b -= 1;
           }
@@ -587,15 +587,15 @@ void arm_wt_q31_cwt(
                b0 = *bp++;
                x3 = *ip++;
 
-               al0 += x0 * c0;
-               al1 += x1 * c0;
-               al2 += x2 * c0;
-               al3 += x3 * c0;
+               al0 = __SMMLA(x0, c0, al0);
+               al1 = __SMMLA(x1, c0, al1);
+               al2 = __SMMLA(x2, c0, al2);
+               al3 = __SMMLA(x3, c0, al3);
 
-               ah0 += x0 * b0;
-               ah1 += x1 * b0;
-               ah2 += x2 * b0;
-               ah3 += x3 * b0;
+               ah0 = __SMMLA(x0, b0, ah0);
+               ah1 = __SMMLA(x1, b0, ah1);
+               ah2 = __SMMLA(x2, b0, ah2);
+               ah3 = __SMMLA(x3, b0, ah3);
 
                x0 = x1;
                x1 = x2;
@@ -604,15 +604,15 @@ void arm_wt_q31_cwt(
                cnt_b -= 1;
           }
 
-          *out_lp++ = (q31_t)(al0 >> 31);
-          *out_lp++ = (q31_t)(al1 >> 31);
-          *out_lp++ = (q31_t)(al2 >> 31);
-          *out_lp++ = (q31_t)(al3 >> 31);
+          *out_lp++ = (q31_t)(al0 << 1);
+          *out_lp++ = (q31_t)(al1 << 1);
+          *out_lp++ = (q31_t)(al2 << 1);
+          *out_lp++ = (q31_t)(al3 << 1);
 
-          *out_hp++ = (q31_t)(ah0 >> 31);
-          *out_hp++ = (q31_t)(ah1 >> 31);
-          *out_hp++ = (q31_t)(ah2 >> 31);
-          *out_hp++ = (q31_t)(ah3 >> 31);
+          *out_hp++ = (q31_t)(ah0 << 1);
+          *out_hp++ = (q31_t)(ah1 << 1);
+          *out_hp++ = (q31_t)(ah2 << 1);
+          *out_hp++ = (q31_t)(ah3 << 1);
 
           in += 4;
 
@@ -640,15 +640,15 @@ void arm_wt_q31_cwt(
                x2 = *ip++;
                x3 = *ip++;
 
-               al0 += *cp++ * x0;
-               al0 += *cp++ * x1;
-               al0 += *cp++ * x2;
-               al0 += *cp++ * x3;
+               al0 = __SMMLA(x0, *cp++, al0);
+               al0 = __SMMLA(x1, *cp++, al0);
+               al0 = __SMMLA(x2, *cp++, al0);
+               al0 = __SMMLA(x3, *cp++, al0);
 
-               ah0 += *bp++ * x0;
-               ah0 += *bp++ * x1;
-               ah0 += *bp++ * x2;
-               ah0 += *bp++ * x3;
+               ah0 = __SMMLA(x0, *bp++, ah0);
+               ah0 = __SMMLA(x1, *bp++, ah0);
+               ah0 = __SMMLA(x2, *bp++, ah0);
+               ah0 = __SMMLA(x3, *bp++, ah0);
 
                cnt_b -= 1;
           }
@@ -659,14 +659,14 @@ void arm_wt_q31_cwt(
           {
                x0 = *ip++;
 
-               al0 += *cp++ * x0;
-               ah0 += *bp++ * x0;
+               al0 = __SMMLA(x0, *cp++, al0);
+               ah0 = __SMMLA(x0, *bp++, ah0);
 
                cnt_b -= 1;
           }
 
-          *out_lp++ = (q31_t)(al0 >> 31);
-          *out_hp++ = (q31_t)(ah0 >> 31);
+          *out_lp++ = (q31_t)(al0 << 1);
+          *out_hp++ = (q31_t)(ah0 << 1);
 
           in += 1;
 

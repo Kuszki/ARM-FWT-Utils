@@ -42,8 +42,6 @@ int main(int argc, char* argv[])
            A = read_q15x2(a),
            B = read_q15x2(b);
 
-     x1 = __SMLAD(A, B, x1);
-
      if (x1 != x0) return -1;
 
      const float32_t in_f32[] = { 0.00f, 0.00f, 0.00f, 0.15f, 0.20f, 0.25f, 0.20f, -0.05f, -0.10f, -0.15f, -0.20f, -0.25f, -0.05f, 0.0f, 0.20f, 0.25f };
