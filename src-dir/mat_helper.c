@@ -63,6 +63,21 @@ void mat_print_matrix_f32(
 	}
 }
 
+void mat_print_matrix_q31(
+  const q31_t* data,
+  size_t rows,
+  size_t cols)
+{
+     for (size_t i = 0; i < rows; ++i)
+     {
+          for (size_t j = 0; j < cols; ++j)
+          {
+               printf("%+d\t", data[j * rows + i]);
+          }
+          printf("\n");
+     }
+}
+
 void mat_print_matrix_q15(
   const q15_t* data,
   size_t rows,

@@ -26,6 +26,8 @@ add_library(lib-fwt
 	inc-dir/arm_wt_common.h
 	src-dir/arm_wt_f32.c
 	inc-dir/arm_wt_f32.h
+	src-dir/arm_wt_q31.c
+	inc-dir/arm_wt_q31.h
 	src-dir/arm_wt_q15.c
 	inc-dir/arm_wt_q15.h)
 target_include_directories(lib-fwt PUBLIC ${CMSISDSP_INCLUDES})

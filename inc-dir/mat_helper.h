@@ -43,6 +43,11 @@ void mat_print_matrix_f32(
   size_t rows,
   size_t cols);
 
+void mat_print_matrix_q31(
+  const q31_t* data,
+  size_t rows,
+  size_t cols);
+
 void mat_print_matrix_q15(
   const q15_t* data,
   size_t rows,

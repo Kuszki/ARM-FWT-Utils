@@ -25,6 +25,7 @@
 
 #include "arm_wt_f32.h"
 #include "arm_wt_q15.h"
+#include "arm_wt_q31.h"
 
 #include "arm_math.h"
 
@@ -53,6 +54,7 @@ int main(int argc, char* argv[])
 
      float32_t bp_f32[NC];
      q15_t in_q15[N + NC], bp_q15[NC], cp_q15[NC];
+     q31_t in_q31[N + NC], bp_q31[NC], cp_q31[NC];
 
      fwt_gen_b(cp_f32, bp_f32, NC);
 
@@ -60,8 +62,13 @@ int main(int argc, char* argv[])
      arm_float_to_q15(cp_f32, cp_q15, NC);
      arm_float_to_q15(bp_f32, bp_q15, NC);
 
+     arm_float_to_q31(in_f32, in_q31, N);
+     arm_float_to_q31(cp_f32, cp_q31, NC);
+     arm_float_to_q31(bp_f32, bp_q31, NC);
+
      float32_t out_hp_f32[N], out_lp_f32[N], out_arm_f32[N];
      q15_t out_hp_q15[N], out_lp_q15[N], out_arm_q15[N];
+     q31_t out_hp_q31[N], out_lp_q31[N], out_arm_q31[N];
 
      memset(out_hp_f32, 0, sizeof(out_hp_f32));
      memset(out_lp_f32, 0, sizeof(out_lp_f32));
@@ -69,11 +76,16 @@ int main(int argc, char* argv[])
      memset(out_hp_q15, 0, sizeof(out_hp_q15));
      memset(out_lp_q15, 0, sizeof(out_lp_q15));
 
+     memset(out_hp_q31, 0, sizeof(out_hp_q31));
+     memset(out_lp_q31, 0, sizeof(out_lp_q31));
+
      memset(out_arm_f32, 0, sizeof(out_arm_f32));
      memset(out_arm_q15, 0, sizeof(out_arm_q15));
+     memset(out_arm_q31, 0, sizeof(out_arm_q31));
 
      arm_wt_f32_fwt(in_f32, out_lp_f32, out_hp_f32, N, cp_f32, bp_f32, NC);
      arm_wt_q15_fwt(in_q15, out_lp_q15, out_hp_q15, N, cp_q15, bp_q15, NC);
+     arm_wt_q31_fwt(in_q31, out_lp_q31, out_hp_q31, N, cp_q31, bp_q31, NC);
 
      printf("\nf32 coefs. LP / HP\n");
      mat_print_matrix_f32(cp_f32, 1, NC);
@@ -91,10 +103,25 @@ int main(int argc, char* argv[])
      mat_print_matrix_q15(out_lp_q15, 1, N / 2);
      mat_print_matrix_q15(out_hp_q15, 1, N / 2);
 
+     printf("\nq31 coefs. LP / HP\n");
+     mat_print_matrix_q31(cp_q31, 1, NC);
+     mat_print_matrix_q31(bp_q31, 1, NC);
+
+     printf("\nq31 LP / HP\n");
+     mat_print_matrix_q31(out_lp_q31, 1, N / 2);
+     mat_print_matrix_q31(out_hp_q31, 1, N / 2);
+
      arm_q15_to_float(out_lp_q15, out_lp_f32, N / 2);
      arm_q15_to_float(out_hp_q15, out_hp_f32, N / 2);
 
      printf("\nq15 -> f32 LP / HP\n");
+     mat_print_matrix_f32(out_lp_f32, 1, N / 2);
+     mat_print_matrix_f32(out_hp_f32, 1, N / 2);
+
+     arm_q31_to_float(out_lp_q31, out_lp_f32, N / 2);
+     arm_q31_to_float(out_hp_q31, out_hp_f32, N / 2);
+
+     printf("\nq31 -> f32 LP / HP\n");
      mat_print_matrix_f32(out_lp_f32, 1, N / 2);
      mat_print_matrix_f32(out_hp_f32, 1, N / 2);
 
@@ -121,20 +148,25 @@ int main(int argc, char* argv[])
 
      arm_fir_decimate_instance_f32 S_f32;
      arm_fir_decimate_instance_q15 S_q15;
+     arm_fir_decimate_instance_q31 S_q31;
 
      float32_t state_f32[NC + N];
      q15_t state_q15[NC + N];
+     q31_t state_q31[NC + N];
 
      memset(state_f32, 0, sizeof(state_f32));
      memset(state_q15, 0, sizeof(state_q15));
+     memset(state_q31, 0, sizeof(state_q31));
 
      arm_fir_decimate_init_f32(&S_f32, NC, 2, cp_f32, state_f32, N);
      arm_fir_decimate_init_q15(&S_q15, NC, 2, cp_q15, state_q15, N);
+     arm_fir_decimate_init_q31(&S_q31, NC, 2, cp_q31, state_q31, N);
 
      arm_fir_decimate_f32(&S_f32, in_f32 + (NC - 1), out_arm_f32, N);
      arm_fir_decimate_q15(&S_q15, in_q15 + (NC - 1), out_arm_q15, N);
+     arm_fir_decimate_q31(&S_q31, in_q31 + (NC - 1), out_arm_q31, N);
 
-     printf("\nNo. | out LP | q15_t  | f -> q | float32_t | q -> f    | rel. err.\n");
+     printf("\nNo. | out LP | q15_t  | q31_t      | f -> q15 | f -> q32   | float32_t | q15 -> f  | q31 -> f  | rel. err.\n");
 
      bool ok1 = true;
 
@@ -143,16 +175,20 @@ int main(int argc, char* argv[])
           const q15_t out = out_lp_q15[i];
 
           const q15_t q = out_arm_q15[i];
+          const q31_t qq = out_arm_q31[i];
           const float32_t f = out_arm_f32[i];
 
-          const float q_f = (float)(q) / 32768.0f;
-          const q31_t f_q = (q31_t)(f * 32768.0f);
+          const float q_f1 = (float)(q) / 32768.0f;
+          const q31_t f_q1 = (q31_t)(f * 32768.0f);
 
-          float err = 100.0f * (q_f - f) / f;
+          const float q_f2 = (float)(qq) / 2147483648.0f;
+          const q31_t f_q2 = (q31_t)(f * 2147483648.0f);
+
+          float err = MAX(100.0f * (q_f1 - f) / f, 100.0f * (q_f2 - f) / f);
 
           const bool check = q == out;
 
-          printf("%3d | %+6d | %+6d | %+6d | %+1.6f | %+1.6f | %+3.3f%% -> %s\n", i, out, q, f_q, f, q_f, err, check ? "OK" : "FAIL");
+          printf("%3d | %+6d | %+6d | %+10d | %+8d | %+10d | %+1.6f | %+1.6f | %+1.6f | %+3.3f%% -> %s\n", i, out, q, qq, f_q1, f_q2, f, q_f1, q_f2, err, check ? "OK" : "FAIL");
 
           ok1 = ok1 && check;
      }
@@ -161,18 +197,23 @@ int main(int argc, char* argv[])
 
      arm_fir_instance_f32 C_f32;
      arm_fir_instance_q15 C_q15;
+     arm_fir_instance_q31 C_q31;
 
      memset(state_f32, 0, sizeof(state_f32));
      memset(state_q15, 0, sizeof(state_q15));
+     memset(state_q31, 0, sizeof(state_q31));
 
      arm_fir_init_f32(&C_f32, NC, cp_f32, state_f32, N);
      arm_fir_init_q15(&C_q15, NC, cp_q15, state_q15, N);
+     arm_fir_init_q31(&C_q31, NC, cp_q31, state_q31, N);
 
      arm_fir_f32(&C_f32, in_f32 + (NC - 1), out_arm_f32, N);
      arm_fir_q15(&C_q15, in_q15 + (NC - 1), out_arm_q15, N);
+     arm_fir_q31(&C_q31, in_q31 + (NC - 1), out_arm_q31, N);
 
      arm_wt_f32_cwt(in_f32, out_lp_f32, out_hp_f32, N, cp_f32, bp_f32, NC);
      arm_wt_q15_cwt(in_q15, out_lp_q15, out_hp_q15, N, cp_q15, bp_q15, NC);
+     arm_wt_q31_cwt(in_q31, out_lp_q31, out_hp_q31, N, cp_q31, bp_q31, NC);
 
      printf("\nf32 LP / HP\n");
      mat_print_matrix_f32(out_lp_f32, 1, N);
@@ -182,7 +223,7 @@ int main(int argc, char* argv[])
      mat_print_matrix_q15(out_lp_q15, 1, N);
      mat_print_matrix_q15(out_hp_q15, 1, N);
 
-     printf("\nNo. | out LP | q15_t  | f -> q | float32_t | q -> f    | rel. err.\n");
+     printf("\nNo. | out LP | q15_t  | q31_t      | f -> q15 | f -> q32   | float32_t | q15 -> f  | q31 -> f  | rel. err.\n");
 
      bool ok2 = true;
 
@@ -191,21 +232,25 @@ int main(int argc, char* argv[])
           const q15_t out = out_lp_q15[i];
 
           const q15_t q = out_arm_q15[i];
+          const q31_t qq = out_arm_q31[i];
           const float32_t f = out_arm_f32[i];
 
-          const float q_f = (float)(q) / 32768.0f;
-          const q31_t f_q = (q31_t)(f * 32768.0f);
+          const float q_f1 = (float)(q) / 32768.0f;
+          const q31_t f_q1 = (q31_t)(f * 32768.0f);
 
-          float err = 100.0f * (q_f - f) / f;
+          const float q_f2 = (float)(qq) / 2147483648.0f;
+          const q31_t f_q2 = (q31_t)(f * 2147483648.0f);
+
+          float err = MAX(100.0f * (q_f1 - f) / f, 100.0f * (q_f2 - f) / f);
 
           const bool check = q == out;
 
-          printf("%3d | %+6d | %+6d | %+6d | %+1.6f | %+1.6f | %+3.3f%% -> %s\n", i, out, q, f_q, f, q_f, err, check ? "OK" : "FAIL");
+          printf("%3d | %+6d | %+6d | %+10d | %+8d | %+10d | %+1.6f | %+1.6f | %+1.6f | %+3.3f%% -> %s\n", i, out, q, qq, f_q1, f_q2, f, q_f1, q_f2, err, check ? "OK" : "FAIL");
 
           ok2 = ok2 && check;
      }
 
-     printf("\nq15 CWT implementation status: %s\n\n", ok2 ? "OK" : "FAIL");
+     printf("\nq15/q31 CWT implementation status: %s\n\n", ok2 ? "OK" : "FAIL");
 
      return ok1 && ok2 ? 0 : 1;
 }
